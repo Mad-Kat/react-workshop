@@ -140,6 +140,18 @@ try {
   delete manifest.scripts?.["format:check"];
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
+  // The lockfile was copied from dev and still lists what was just stripped,
+  // and `npm ci` refuses a lockfile that disagrees with package.json. Bring
+  // it in line without installing anything: `install` drops the stripped
+  // packages, `prune` drops what only they depended on (undici-types).
+  for (const command of ["install", "prune"]) {
+    execFileSync(
+      "npm",
+      [command, "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"],
+      { cwd: WORKTREE, stdio: ["ignore", "ignore", "inherit"] },
+    );
+  }
+
   if (!git(["-C", WORKTREE, "status", "--porcelain"])) {
     console.log("nothing to publish — main already has this.");
   } else {
