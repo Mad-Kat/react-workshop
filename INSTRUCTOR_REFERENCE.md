@@ -136,13 +136,18 @@ Also referenced: `libraries/cart/src/sidebar/lazy/shoppingCartSidebarContent.tsx
 
 ## Exercise 09: Actions & the Action Prop
 
-| Exercise                | Pattern                                          | Codebase Connection                                                                                              |
-| ----------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| A — Todo List (manual)  | Manual isPending/error/optimistic state          | Anti-pattern version of common mutation handling (study only)                                                    |
-| B — Todo List (actions) | useTransition + useOptimistic + form action prop | `libraries/product-list/src/productListSerp.tsx` (useTransition for refetch)                                     |
-| C — Like Button         | useActionState for sequential actions            | `libraries/product-updates-notifications/src/productDetailPage/useSubscribeToPriceChange.tsx` (mutation pattern) |
+| Exercise        | Pattern                                                                     | Codebase Connection                                                                                                                |
+| --------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| A — Todo List   | Form action + useActionState + useOptimistic                                | `libraries/product-updates-notifications/src/productDetailPage/useSubscribeToPriceChange.tsx` (manual optimistic mutation pattern) |
+| B — Like Button | Action prop: the component owns transition, optimistic count and pending UI | `libraries/product-list/src/productListSerp.tsx` (useTransition for refetch)                                                       |
 
-**Format:** Build from scratch. Exercise A is study-only reference material. Participants implement B and C.
+**Format:** Problem + `Done when:` list, like 04, 06, 07 and 08. Both parts are bugs to fix. A starts as a plain `onSubmit` that awaits the request: no feedback for 800ms, a double press adds the todo twice, and a failure is an unhandled rejection. B starts with a `LikeButton` that takes `onClick`, and a `Post` that only updates the count when the server answers. `api.ts` holds the fake server, the request counters and `failNextRequest()`: the wrapper's "Fail the next request" button makes the next request fail on demand, so the failure path can be shown and tested. Nothing fails at random. `exercise.test.tsx` runs the lists in the browser on fake timers: 7 of 9 fail on `exercise.tsx`, all 9 pass on `solution.tsx`.
+
+**A:** Expected route is `useActionState` with the todos, the error and the text-to-restore in its state, `useOptimistic` for the saving todo, and `defaultValue={state.text}` so React's automatic form reset puts the failed text back. The guide opens with the pre-React-19 version (three `useState`s and a `finally`) as the road not taken. A controlled input with `useTransition` + `useOptimistic` also passes, as long as the updates after `await` are wrapped in `startTransition`. `useFormStatus` in a `SubmitButton` is in the guide as another road.
+
+**B:** This is the action-prop lesson the exercise is named after: `LikeButton` takes `action`, runs it in its own `useTransition`, and owns the optimistic count and the "…". `Post` only says what liking means. The trap worth demoing: `setLikes(await likePost())` without `startTransition`. Click three times quickly and the count runs 45 → 46 → 47 → 45, because the optimistic likes are added on top of each confirmed total until the last transition is done. The "never runs ahead" test catches it. The React docs list this as a known limitation that AsyncContext will remove.
+
+**Discussion:** where else the codebase would benefit from a component that takes an action prop (design-system buttons, toggles, steppers). A rejected action goes to the nearest error boundary, which leads into Exercise 11. Relay's `commitMutation` with `optimisticResponse` covers similar ground to `useOptimistic`.
 
 External references:
 

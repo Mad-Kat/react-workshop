@@ -1,24 +1,40 @@
+import { useSyncExternalStore } from "react";
+import { Post, TodoList } from "../../exercises/09-actions/solution.tsx";
 import {
-  TodoListStep1UseTransition,
-  TodoListStep2UseOptimistic,
-  TodoListStep3FormAction,
-  LikeButton,
-} from "../../exercises/09-actions/solution.tsx";
+  failNextRequest,
+  getServerStats,
+  subscribeToServerStats,
+} from "../../exercises/09-actions/api.ts";
+
+const hintStyle = { fontSize: 12, color: "#999" };
+
+// Lives out here so it doesn't add renders to the components you're watching.
+function ServerControls() {
+  const stats = useSyncExternalStore(subscribeToServerStats, getServerStats);
+  return (
+    <p>
+      Requests sent: <strong>{stats.sent}</strong> · failed: <strong>{stats.failed}</strong>{" "}
+      <button onClick={failNextRequest} disabled={stats.failNext}>
+        {stats.failNext ? "The next request will fail" : "Fail the next request"}
+      </button>
+    </p>
+  );
+}
 
 export default function Wrapper() {
   return (
     <>
-      <h2>Step 1: useTransition</h2>
-      <TodoListStep1UseTransition />
-      <hr style={{ margin: "24px 0" }} />
-      <h2>Step 2: useOptimistic</h2>
-      <TodoListStep2UseOptimistic />
-      <hr style={{ margin: "24px 0" }} />
-      <h2>Step 3: Form Action</h2>
-      <TodoListStep3FormAction />
-      <hr style={{ margin: "24px 0" }} />
-      <h2>Step 4: useActionState (LikeButton)</h2>
-      <LikeButton />
+      <ServerControls />
+      <h2>A: Todo List</h2>
+      <p style={hintStyle}>
+        Add a todo, then press Add twice quickly. Then fail the next request and add another one.
+      </p>
+      <TodoList />
+      <h2>B: Like Button</h2>
+      <p style={hintStyle}>
+        Click Like a few times quickly. Then fail the next request and click once more.
+      </p>
+      <Post />
     </>
   );
 }

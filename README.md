@@ -46,7 +46,7 @@ Each phase assumes the previous. You can't teach hydration mismatches (Exercise 
 
 [React Scan](https://github.com/aidenybai/react-scan) highlights components as they re-render with colored outlines (frequency → color intensity). It's already loaded in `index.html`.
 
-**Use in:** Exercises 2 (see double-render flash), 4 (see timer-driven cascade), 6 (see useless memos don't change render count), 9 (see transition keep input responsive).
+**Use in:** Exercises 2 (see double-render flash), 4 (see timer-driven cascade), 6 (see useless memos don't change render count).
 
 ### Render counter
 
