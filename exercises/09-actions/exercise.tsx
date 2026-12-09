@@ -36,6 +36,11 @@ import { INITIAL_LIKES, type Todo, addTodo, likePost } from "./api";
 //   - once a todo has been added, the box is empty and the error is gone
 //   - TodoList keeps no state of its own for "saving" or for the todo that
 //     is being saved
+//
+// The usual fix is more state: an isPending flag, the todo being saved, and
+// a try/catch/finally that switches them back on every path out. That's the
+// version the last line rules out: React 19 has hooks for exactly these jobs
+// (see the key reading).
 // ---------------------------------------------------------------------------
 
 export const TodoList: FunctionComponent = () => {
